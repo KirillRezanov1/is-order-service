@@ -1,6 +1,7 @@
-# Модуль расчета стоимости заказа ИС "OrderService" (Версия 1.2.0)
+# Модуль расчета стоимости заказа ИС "OrderService"
+from decimal import Decimal
 
-VAT_RATE = 0.20  # НДС 20%
+VAT_RATE = Decimal("0.20")
 
 def calculate_order_total(order: dict) -> float:
     """
@@ -12,14 +13,17 @@ def calculate_order_total(order: dict) -> float:
     4. PROMO2026 дает дополнительную скидку 15% от суммы товаров от 10000 руб.
     """
     items = order.get("items", [])
-    subtotal = 0.0
+    subtotal = Decimal("0")
     for item in items:
-        subtotal += item["price"] * item["qty"]
+        price = Decimal(str(item["price"]))
+        if price < 0:
+            raise ValueError("Цена товара не может быть отрицательной")
+        subtotal += price * Decimal(str(item["qty"]))
 
-    discount_rate = 0.10 if subtotal > 5000 else 0.0
+    discount_rate = Decimal("0.10") if subtotal > 5000 else Decimal("0")
     if order.get("promo") == "PROMO2026" and subtotal >= 10000:
-        discount_rate += 0.15
+        discount_rate += Decimal("0.15")
 
     taxable_amount = subtotal * (1 - discount_rate)
     total_with_vat = taxable_amount * (1 + VAT_RATE)
-    return round(total_with_vat, 2)
+    return float(round(total_with_vat, 2))
