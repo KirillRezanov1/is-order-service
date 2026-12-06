@@ -1,6 +1,7 @@
-# Модуль расчета стоимости заказа ИС "OrderService" (Версия 1.2.0)
+# Модуль расчета стоимости заказа ИС "OrderService"
+from decimal import Decimal
 
-VAT_RATE = 0.20  # НДС 20%
+VAT_RATE = Decimal("0.20")
 
 def calculate_order_total(order: dict) -> float:
     """
@@ -11,14 +12,16 @@ def calculate_order_total(order: dict) -> float:
     3. Отрицательные цены товаров недопустимы (должно вызываться ValueError).
     """
     items = order.get("items", [])
-    subtotal = 0.0
+    subtotal = Decimal("0")
     for item in items:
-        subtotal += item["price"] * item["qty"]
+        price = Decimal(str(item["price"]))
+        if price < 0:
+            raise ValueError("Цена товара не может быть отрицательной")
+        subtotal += price * Decimal(str(item["qty"]))
 
-    # ОШИБКА 1: НДС начисляется ДО применения скидки (нарушение ТЗ)
-    total_with_vat = subtotal * (1 + VAT_RATE)
-
+    taxable_amount = subtotal
     if subtotal > 5000:
-        total_with_vat = total_with_vat * 0.90
+        taxable_amount *= Decimal("0.90")
 
-    return round(total_with_vat, 2)
+    total_with_vat = taxable_amount * (1 + VAT_RATE)
+    return float(round(total_with_vat, 2))
