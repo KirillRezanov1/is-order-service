@@ -24,6 +24,10 @@ class CalculatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_order_total(order)
 
+    def test_promocode_is_disabled_after_rollback(self):
+        order = {"items": [{"price": 10000, "qty": 1}], "promo": "PROMO2026"}
+        self.assertEqual(calculate_order_total(order), 10800.0)
+
 
 class RevenueReportTests(unittest.TestCase):
     def test_excludes_canceled_and_pending_orders(self):
