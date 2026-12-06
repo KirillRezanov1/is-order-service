@@ -24,17 +24,8 @@ class CalculatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_order_total(order)
 
-    def test_promocode_applies_at_inclusive_threshold(self):
+    def test_promocode_is_disabled_after_rollback(self):
         order = {"items": [{"price": 10000, "qty": 1}], "promo": "PROMO2026"}
-        # 10000 × (1 − 0.10 − 0.15) × 1.20 = 9000 руб.
-        self.assertEqual(calculate_order_total(order), 9000.0)
-
-    def test_promocode_does_not_apply_below_threshold(self):
-        order = {"items": [{"price": 9999.99, "qty": 1}], "promo": "PROMO2026"}
-        self.assertEqual(calculate_order_total(order), 10799.99)
-
-    def test_unknown_promocode_does_not_apply(self):
-        order = {"items": [{"price": 10000, "qty": 1}], "promo": "OTHER"}
         self.assertEqual(calculate_order_total(order), 10800.0)
 
 
@@ -69,5 +60,5 @@ class RevenueReportTests(unittest.TestCase):
             orders = json.load(data_file)
         self.assertEqual(
             generate_revenue_report(orders),
-            {"orders_processed": 2, "total_revenue": 46980.0, "average_check": 23490.0},
+            {"orders_processed": 2, "total_revenue": 55080.0, "average_check": 27540.0},
         )
